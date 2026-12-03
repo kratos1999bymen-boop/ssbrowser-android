@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh;font-family:Roboto,Arial,sans-serif;color:#e8ecf8;
+ background:radial-gradient(900px 600px at 15% 5%,#1d2b64 0%,transparent 60%),radial-gradient(800px 500px at 95% 100%,#0e7490 0%,transparent 55%),#070a14;background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+.wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:22px;padding:30px 18px 40px}
+.clock{font-size:54px;font-weight:300;margin-top:10px}
+.brand{font-size:13px;letter-spacing:6px;opacity:.7;margin-top:-14px}
+.glass{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:22px}
+.sbox{display:flex;align-items:center;width:100%;max-width:560px;height:54px;border-radius:999px;padding:0 6px 0 20px}
+.sbox input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:16px}
+.sbox button{height:42px;padding:0 20px;border:0;border-radius:999px;color:#06101c;font-weight:700;font-size:15px;background:linear-gradient(135deg,#22d3ee,#6366f1)}
+.dials{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;width:100%;max-width:520px}
+.dial{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ico{width:60px;height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.lbl{font-size:12px;text-align:center}
+.card{width:100%;max-width:560px;padding:18px 20px}
+.card h3{margin:0 0 12px;font-size:13px;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+.stats{display:flex;justify-content:space-between;gap:8px}
+.stat b{display:block;font-size:20px;color:#22d3ee}
+.stat span{font-size:11px;opacity:.7}
+.incog{padding:14px 18px;max-width:560px;text-align:center;font-size:14px;line-height:1.5;border-color:rgba(167,139,250,.5)}
+</style></head>
+<body><div class="wrap">
+ <div class="clock" id="clock">--:--</div>
+ <div class="brand">SS BROWSER</div>
+ @@INCOG@@
+ <form class="sbox glass" onsubmit="ssGo(document.getElementById('q').value);return false;">
+  <input id="q" type="text" placeholder="Search or type a URL" autocomplete="off" autocapitalize="off">
+  <button type="submit">Go</button>
+ </form>
+ <div class="dials">
+  <a class="dial" href="https://ss-network.pages.dev"><span class="ico" style="background:#22d3ee">SS</span><span class="lbl">SS Hub</span></a>
+  <a class="dial" href="https://ssgames.pages.dev"><span class="ico" style="background:#6366f1">G</span><span class="lbl">SSgames</span></a>
+  <a class="dial" href="https://sservices-70r.pages.dev"><span class="ico" style="background:#10b981">S</span><span class="lbl">SServices</span></a>
+  <a class="dial" href="https://ssgames.pages.dev/videos.html"><span class="ico" style="background:#f59e0b">O</span><span class="lbl">SSoriginals</span></a>
+  <a class="dial" href="https://www.youtube.com/@SSgaming-00087"><span class="ico" style="background:#ef4444">YT</span><span class="lbl">YouTube</span></a>
+  <a class="dial" href="https://chat.deepseek.com"><span class="ico" style="background:#3b82f6">DS</span><span class="lbl">DeepSeek</span></a>
+  <a class="dial" href="https://web.whatsapp.com"><span class="ico" style="background:#22c55e">WA</span><span class="lbl">WhatsApp</span></a>
+  <a class="dial" href="https://ss-network.pages.dev/profile.html"><span class="ico" style="background:#8b5cf6">ID</span><span class="lbl">SSN Card</span></a>
+ </div>
+ <div class="card glass">
+  <h3>SS Shields @@SHIELD@@</h3>
+  <div class="stats">
+   <div class="stat"><b>@@BLOCKED@@</b><span>Trackers &amp; ads blocked</span></div>
+   <div class="stat"><b>@@BW@@</b><span>Bandwidth saved</span></div>
+   <div class="stat"><b>@@TIME@@</b><span>Time saved</span></div>
+  </div>
+ </div>
+</div>
+<script>
+var SS_KEYS=@@KEYS@@;
+var SS_SITES=@@SITES@@;
+var SS_ENGINE=@@ENGINE@@;
+function ssGo(v){
+ v=(v||'').trim(); if(!v){return;}
+ var l=v.toLowerCase(); var u; var sp=v.indexOf(' ');
+ var first=sp>0?l.substring(0,sp):'';
+ if(SS_SITES[l]){u=SS_SITES[l];}
+ else if(l.indexOf('http://')===0||l.indexOf('https://')===0){u=v;}
+ else if(first&&SS_KEYS[first]){u=SS_KEYS[first]+encodeURIComponent(v.substring(sp+1).trim());}
+ else if(sp<0&&v.indexOf('.')>0){u='https://'+v;}
+ else{u=SS_ENGINE+encodeURIComponent(v);}
+ window.location.href=u;
+}
+function tick(){var d=new Date();var h=d.getHours();var m=d.getMinutes();
+ document.getElementById('clock').textContent=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+tick();setInterval(tick,10000);
+</script></body></html>
