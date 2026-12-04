@@ -66,7 +66,7 @@ class MainActivity : AppCompatActivity() {
             "SServices" to "https://sservices-70r.pages.dev",
             "SSoriginals" to "https://ssgames.pages.dev/videos.html",
             "SSN Card" to "https://ss-network.pages.dev/profile.html",
-            "YouTube" to "https://www.youtube.com/@SSgaming-00087"
+            "SS YouTube" to "https://www.youtube.com/@SSgaming-00087"
         )
 
         val SEARCH_KEYS = mapOf(
@@ -138,7 +138,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var omni: EditText
     private lateinit var progress: ProgressBar
     private lateinit var shieldBtn: TextView
-    private lateinit var tabsBtn: TextView
 
     private var customView: View? = null
     private var customCb: WebChromeClient.CustomViewCallback? = null
@@ -212,14 +211,14 @@ class MainActivity : AppCompatActivity() {
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            setPadding(dp(12), dp(10), dp(8), dp(10))
             setBackgroundColor(bar)
         }
         omni = EditText(this).apply {
             hint = "Search or enter address"
             setHintTextColor(Color.parseColor("#99E8ECF8"))
             setTextColor(Color.WHITE)
-            textSize = 15f
+            textSize = 16f
             isSingleLine = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             imeOptions = EditorInfo.IME_ACTION_GO
@@ -236,21 +235,13 @@ class MainActivity : AppCompatActivity() {
                 } else false
             }
         }
-        top.addView(omni, LinearLayout.LayoutParams(0, dp(44), 1f))
+        top.addView(omni, LinearLayout.LayoutParams(0, dp(48), 1f))
 
-        shieldBtn = btn("Shields", 12f) { toggleShields() }
-        tabsBtn = btn("1", 14f) { showTabs() }
-        tabsBtn.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(8).toFloat()
-            setStroke(dp(2), Color.parseColor("#E8ECF8"))
-        }
-        val menuBtn = btn("\u22ee", 22f) { showMenu() }
-        top.addView(shieldBtn)
-        top.addView(tabsBtn, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
-            marginStart = dp(6); marginEnd = dp(2)
-        })
-        top.addView(menuBtn)
+        shieldBtn = btn("", 14f) { toggleShields() }
+        shieldBtn.setPadding(dp(12), 0, dp(12), 0)
+        val menuBtn = btn("\u22ee", 26f) { showMenu() }
+        top.addView(shieldBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)).apply { marginStart = dp(6) })
+        top.addView(menuBtn, LinearLayout.LayoutParams(dp(44), dp(44)))
         main.addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -262,26 +253,12 @@ class MainActivity : AppCompatActivity() {
         content = FrameLayout(this)
         main.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
-        val bottom = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(bar)
-        }
-        val items = listOf(
-            btn("\u2190") { current?.web?.let { if (it.canGoBack()) it.goBack() } },
-            btn("\u2192") { current?.web?.let { if (it.canGoForward()) it.goForward() } },
-            btn("\u2302") { current?.let { showNewTab(it) } },
-            btn("\u21bb") { current?.web?.reload() },
-            btn("+") { createTab(false, null, false) }
-        )
-        items.forEach { bottom.addView(it, LinearLayout.LayoutParams(0, dp(52), 1f)) }
-        main.addView(bottom, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
         root = FrameLayout(this)
         root.addView(main, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
 
     private fun tick() {
-        shieldBtn.text = if (shieldsOn) "Shields ${blocked.get()}" else "Shields off"
+        shieldBtn.text = if (shieldsOn) "\uD83D\uDEE1\uFE0F ${blocked.get()}" else "\uD83D\uDEE1\uFE0F off"
         shieldBtn.setTextColor(if (shieldsOn) accent else Color.parseColor("#9CA3AF"))
         root.postDelayed({ tick() }, 800)
     }
@@ -319,7 +296,6 @@ class MainActivity : AppCompatActivity() {
         omni.background = pill(if (tab.incognito) Color.parseColor("#33A78BFA") else Color.parseColor("#1AFFFFFF"))
         progress.visibility = View.GONE
         updateOmni()
-        updateTabCount()
     }
 
     private fun closeTab(tab: Tab) {
@@ -339,10 +315,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (_: Exception) {}
         }
-        updateTabCount()
     }
-
-    private fun updateTabCount() { tabsBtn.text = tabs.size.toString() }
 
     private fun updateOmni() {
         val u = current?.web?.url ?: ""
@@ -351,17 +324,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
         omni.setText(if (u.startsWith("file:///android_asset") || u == "about:blank") "" else u)
-    }
-
-    private fun showTabs() {
-        val names = tabs.map { (if (it.incognito) "[Incognito] " else "") + it.title }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("Tabs (${tabs.size})")
-            .setItems(names) { _, i -> selectTab(tabs[i]) }
-            .setPositiveButton("New tab") { _, _ -> createTab(false, null, false) }
-            .setNegativeButton("Close current") { _, _ -> current?.let { closeTab(it) } }
-            .setNeutralButton("Cancel", null)
-            .show()
     }
 
     // ------------------------------------------------------------ navigation
@@ -565,7 +527,7 @@ class MainActivity : AppCompatActivity() {
         s.builtInZoomControls = true
         s.displayZoomControls = false
         s.useWideViewPort = true
-        s.loadWithOverviewMode = true
+        s.loadWithOverviewMode = false
         s.userAgentString = s.userAgentString.replace("; wv", "").replace("Version/4.0 ", "")
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
 
@@ -667,7 +629,7 @@ class MainActivity : AppCompatActivity() {
     // ------------------------------------------------------------------- menu
     private fun showMenu() {
         val engineKey = prefs.getString("engine", "ss") ?: "ss"
-        val labels = mutableListOf("New tab", "New Incognito tab")
+        val labels = mutableListOf("Home", "Reload")
         BOOKMARKS.forEach { labels.add(it.first) }
         labels.add(if (shieldsOn) "Turn SS Shields off" else "Turn SS Shields on")
         labels.add("Search engine: " + (ENGINES[engineKey]?.first ?: "SS Search") + " (change)")
@@ -677,9 +639,9 @@ class MainActivity : AppCompatActivity() {
             .setItems(labels.toTypedArray()) { _, i ->
                 val b = BOOKMARKS.size
                 when {
-                    i == 0 -> createTab(false, null, false)
-                    i == 1 -> createTab(true, null, false)
-                    i < 2 + b -> createTab(current?.incognito == true, BOOKMARKS[i - 2].second, false)
+                    i == 0 -> current?.let { showNewTab(it) }
+                    i == 1 -> current?.web?.reload()
+                    i < 2 + b -> current?.web?.loadUrl(BOOKMARKS[i - 2].second)
                     i == 2 + b -> toggleShields()
                     i == 3 + b -> cycleEngine()
                     i == 4 + b -> sharePage()
